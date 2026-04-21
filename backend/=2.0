@@ -1,0 +1,49 @@
+Collecting pydantic-settings
+  Downloading pydantic_settings-2.11.0-py3-none-any.whl.metadata (3.4 kB)
+Requirement already satisfied: pydantic[email] in /home/ubuntu/anaconda3/lib/python3.11/site-packages (1.10.12)
+Requirement already satisfied: typing-extensions>=4.2.0 in /home/ubuntu/anaconda3/lib/python3.11/site-packages (from pydantic[email]) (4.15.0)
+Collecting email-validator>=1.0.3 (from pydantic[email])
+  Downloading email_validator-2.3.0-py3-none-any.whl.metadata (26 kB)
+INFO: pip is looking at multiple versions of pydantic-settings to determine which version is compatible with other requirements. This could take a while.
+Collecting pydantic-settings
+  Using cached pydantic_settings-2.10.1-py3-none-any.whl.metadata (3.4 kB)
+  Downloading pydantic_settings-2.10.0-py3-none-any.whl.metadata (3.4 kB)
+  Downloading pydantic_settings-2.9.1-py3-none-any.whl.metadata (3.8 kB)
+  Downloading pydantic_settings-2.9.0-py3-none-any.whl.metadata (3.8 kB)
+  Downloading pydantic_settings-2.8.1-py3-none-any.whl.metadata (3.5 kB)
+  Downloading pydantic_settings-2.8.0-py3-none-any.whl.metadata (3.5 kB)
+  Downloading pydantic_settings-2.7.1-py3-none-any.whl.metadata (3.5 kB)
+INFO: pip is still looking at multiple versions of pydantic-settings to determine which version is compatible with other requirements. This could take a while.
+  Downloading pydantic_settings-2.7.0-py3-none-any.whl.metadata (3.5 kB)
+  Downloading pydantic_settings-2.6.1-py3-none-any.whl.metadata (3.5 kB)
+  Downloading pydantic_settings-2.6.0-py3-none-any.whl.metadata (3.5 kB)
+  Downloading pydantic_settings-2.5.2-py3-none-any.whl.metadata (3.5 kB)
+  Downloading pydantic_settings-2.5.1-py3-none-any.whl.metadata (3.5 kB)
+INFO: This is taking longer than usual. You might need to provide the dependency resolver with stricter constraints to reduce runtime. See https://pip.pypa.io/warnings/backtracking for guidance. If you want to abort this run, press Ctrl + C.
+  Downloading pydantic_settings-2.5.0-py3-none-any.whl.metadata (3.5 kB)
+  Downloading pydantic_settings-2.4.0-py3-none-any.whl.metadata (3.5 kB)
+  Downloading pydantic_settings-2.3.4-py3-none-any.whl.metadata (3.3 kB)
+  Downloading pydantic_settings-2.3.3-py3-none-any.whl.metadata (3.3 kB)
+  Downloading pydantic_settings-2.3.2-py3-none-any.whl.metadata (3.3 kB)
+  Downloading pydantic_settings-2.3.1-py3-none-any.whl.metadata (3.3 kB)
+  Downloading pydantic_settings-2.3.0-py3-none-any.whl.metadata (3.3 kB)
+  Downloading pydantic_settings-2.2.1-py3-none-any.whl.metadata (3.1 kB)
+  Downloading pydantic_settings-2.2.0-py3-none-any.whl.metadata (3.1 kB)
+  Downloading pydantic_settings-2.1.0-py3-none-any.whl.metadata (2.9 kB)
+  Downloading pydantic_settings-2.0.3-py3-none-any.whl.metadata (2.9 kB)
+  Downloading pydantic_settings-2.0.2-py3-none-any.whl.metadata (2.9 kB)
+  Downloading pydantic_settings-2.0.1-py3-none-any.whl.metadata (2.8 kB)
+  Downloading pydantic_settings-2.0.0-py3-none-any.whl.metadata (2.9 kB)
+  Downloading pydantic_settings-1.99-py3-none-any.whl.metadata (3.8 kB)
+  Downloading pydantic_settings-0.2.5-py3-none-any.whl.metadata (5.8 kB)
+Collecting attrs<20.0,>=19.1 (from pydantic-settings)
+  Downloading attrs-19.3.0-py2.py3-none-any.whl.metadata (9.0 kB)
+Collecting class-doc==0.2.0b (from pydantic-settings)
+  Downloading class_doc-0.2.0b0-py3-none-any.whl.metadata (2.8 kB)
+Collecting pyyaml<6.0.0,>=5.1.2 (from pydantic-settings)
+  Downloading PyYAML-5.4.1.tar.gz (175 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 175.1/175.1 kB 791.8 kB/s eta 0:00:00
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'error'

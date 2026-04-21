@@ -1,0 +1,210 @@
+\documentclass[12pt,a4paper,oneside]{book}
+
+% Turkish language support
+\usepackage[utf8]{inputenc}
+\usepackage[turkish]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{csquotes}
+
+% Font: Times New Roman throughout the document
+% \usepackage{newtxtext,newtxmath} % Better Times New Roman implementation (requires texlive-fonts-extra)
+\usepackage{mathptmx} % Basic Times Roman alternative
+\renewcommand{\rmdefault}{ptm} % Times Roman as default
+\renewcommand{\sfdefault}{phv} % Helvetica for sans serif
+\renewcommand{\ttdefault}{pcr} % Courier for monospace
+
+% Page layout - İÜC-LÖE standards
+\usepackage[left=4cm,right=2.5cm,top=3cm,bottom=3cm]{geometry}
+
+% Line spacing - 1.5 throughout
+\usepackage{setspace}
+\setstretch{1.5}
+
+% Graphics and tables
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{array}
+
+% Math packages
+\usepackage{amsmath}
+\let\Bbbk\relax
+\let\openbox\relax
+\usepackage{amssymb,amsthm}
+
+% Bibliography
+% Using numeric style for numbered citations [1], [2], etc.
+\usepackage[style=numeric,backend=biber,maxbibnames=99,sorting=none]{biblatex}
+\addbibresource{references.bib}
+
+% Hyperlinks
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+% Table of contents depth
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+
+% Header and footer
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% Chapter and section formatting - consistent with Word template
+\usepackage{titlesec}
+
+% Chapter format: centered, 14pt bold, uppercase
+\titleformat{\chapter}[display]
+  {\normalfont\fontsize{14}{17}\bfseries\centering}
+  {\MakeUppercase{\chaptertitlename\ \thechapter}}
+  {10pt}
+  {\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{30pt}
+
+% Section format: 12pt bold
+\titleformat{\section}
+  {\normalfont\fontsize{12}{14}\bfseries}
+  {\thesection}{1em}{}
+
+% Subsection format: 12pt bold italic
+\titleformat{\subsection}
+  {\normalfont\fontsize{12}{14}\bfseries\itshape}
+  {\thesubsection}{1em}{}
+
+% Subsubsection format: 12pt italic
+\titleformat{\subsubsection}
+  {\normalfont\fontsize{12}{14}\itshape}
+  {\thesubsubsection}{1em}{}
+
+% Figure and table captions - 10pt
+\usepackage{caption}
+\captionsetup{
+  font={stretch=1.5,small},
+  labelfont=bf,
+  format=hang,
+  justification=centering
+}
+
+% Table of contents formatting
+\usepackage{tocloft}
+\renewcommand{\cftchapfont}{\normalfont\bfseries}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsubsecfont}{\normalfont}
+\renewcommand{\cftchappagefont}{\normalfont\bfseries}
+\setlength{\cftbeforechapskip}{0pt}
+
+% Paragraph settings
+\setlength{\parindent}{1.25cm} % First line indent
+\setlength{\parskip}{6pt} % Space between paragraphs
+
+% List of symbols and abbreviations
+\usepackage{nomencl}
+\makenomenclature
+
+% Itemize and enumerate spacing
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=*, itemsep=6pt}
+
+% Remove chapter word from chapter headings in numbering
+\usepackage{chngcntr}
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+
+% Custom commands
+\newcommand{\thesistitle}{[TEZ BAŞLIĞI]}
+\newcommand{\authorname}{[AD SOYAD]}
+\newcommand{\supervisorname}{[DANIŞMAN ADI]}
+\newcommand{\cosupervisorname}{[II. DANIŞMAN ADI]}
+\newcommand{\submissiondate}{[TARIH]}
+\newcommand{\keywords}{Anahtar1, Anahtar2, Anahtar3}
+\newcommand{\keywordsen}{Keyword1, Keyword2, Keyword3}
+
+\begin{document}
+
+% Roman page numbering for front matter
+\frontmatter
+\pagenumbering{roman}
+
+% Title page (will be created separately)
+\input{chapters/00_titlepage}
+
+% Approval page
+\input{chapters/01_approval}
+
+% Declaration
+\input{chapters/02_declaration}
+
+% Dedication (optional)
+\input{chapters/03_dedication}
+
+% Budget support
+\input{chapters/04_budget}
+
+% Acknowledgments
+\input{chapters/05_acknowledgments}
+
+% Table of contents
+\tableofcontents
+\cleardoublepage
+
+% List of figures
+\listoffigures
+\cleardoublepage
+
+% List of tables
+\listoftables
+\cleardoublepage
+
+% List of symbols and abbreviations
+\printnomenclature[3cm]
+\cleardoublepage
+
+% Turkish abstract
+\input{chapters/06_ozet}
+
+% English abstract
+\input{chapters/07_abstract}
+
+% Main content - Arabic page numbering
+\mainmatter
+\pagenumbering{arabic}
+
+% Chapters
+\input{chapters/1_giris}
+\input{chapters/2_kavramsal_cerceve}
+\input{chapters/3_yontem}
+\input{chapters/4_bulgular}
+\input{chapters/5_tartisma}
+\input{chapters/6_sonuc}
+
+% Back matter
+\backmatter
+
+% References
+\printbibliography[title=KAYNAKLAR]
+\addcontentsline{toc}{chapter}{KAYNAKLAR}
+
+% Appendices
+\appendix
+\input{chapters/appendix_a}
+
+% Plagiarism report
+\input{chapters/appendix_plagiarism}
+
+% Ethics committee approval
+\input{chapters/appendix_ethics}
+
+% Institutional permissions
+\input{chapters/appendix_permissions}
+
+% Patent rights (if applicable)
+% \input{chapters/appendix_patent}
+
+% CV
+\input{chapters/appendix_cv}
+
+\end{document}

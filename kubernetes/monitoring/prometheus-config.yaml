@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: monitoring
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+    scrape_configs:
+    - job_name: 'backend'
+      metrics_path: /metrics
+      static_configs:
+      - targets: ['backend.backend.svc.cluster.local:80']
+    - job_name: 'agents'
+      metrics_path: /metrics
+      static_configs:
+      - targets:
+        - orchestrator-agent.agents.svc.cluster.local:8000
+        - diagnostic-agent.agents.svc.cluster.local:8000
+        - imaging-agent.agents.svc.cluster.local:8000
+        - eeg-agent.agents.svc.cluster.local:8000
+        - simulation-agent.agents.svc.cluster.local:8000
+        - report-agent.agents.svc.cluster.local:8000

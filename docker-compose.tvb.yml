@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  tvb-service:
+    image: thevirtualbrain/tvb-run:2.10
+    container_name: tvb-service
+    ports:
+      - "8080:8080"
+    volumes:
+      - tvb-data:/root/TVB
+      - tvb-storage:/opt/tvb-storage
+      - ./tvb-config:/opt/tvb-config
+    environment:
+      - TVB_USER_HOME=/root/TVB
+      - TVB_STORAGE=/opt/tvb-storage
+      - KEYCLOAK_CONFIG=false
+      - TVB_MAX_MEMORY=8G
+      - JAVA_OPTS=-Xmx8g -Xms4g
+    networks:
+      - neuron-analysis-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+          cpus: '4'
+        reservations:
+          memory: 4G
+          cpus: '2'
+
+  celery-tvb-worker:
+    build: ./backend
+    container_name: celery-tvb-worker
+    command: celery -A app.celery_app worker -Q tvb-simulations -c 2
+    environment:
+      - TVB_SERVICE_URL=http://tvb-service:8080
+      - ENABLE_WEBSOCKETS=true
+      - TVB_STREAMING_ENABLED=true
+    volumes:
+      - ./backend:/app
+      - tvb-storage:/opt/tvb-storage
+    depends_on:
+      - redis
+      - postgres
+      - tvb-service
+    networks:
+      - neuron-analysis-network
+    restart: unless-stopped
+
+volumes:
+  tvb-data:
+    driver: local
+  tvb-storage:
+    driver: local
+
+networks:
+  neuron-analysis-network:
+    external: true

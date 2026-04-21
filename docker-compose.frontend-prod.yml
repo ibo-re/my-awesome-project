@@ -1,0 +1,14 @@
+# Frontend production override - leaves backend in development mode
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.frontend-prod.yml up -d
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: production
+    restart: always
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+    volumes: []  # Remove volumes for production - use built files instead

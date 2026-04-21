@@ -1,0 +1,139 @@
+services:
+  # Backend API
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: neuron-analysis-backend
+    environment:
+      # Python path to allow imports from project root
+      - PYTHONPATH=/app
+
+      # Project settings
+      - PROJECT_NAME=${PROJECT_NAME:-MedicalAI}
+      - API_V1_STR=${API_V1_STR:-/api/v1}
+      - SECRET_KEY=${SECRET_KEY:-CY1Wa6RPxasxat1EuNRa90y3NbKKCVoYLriVwhz8jss}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-11520}
+
+      # CORS settings
+      - BACKEND_CORS_ORIGINS_STR=${BACKEND_CORS_ORIGINS_STR:-http://localhost:3000,http://127.0.0.1:3000}
+
+      # Database settings (automatically use host.docker.internal for Docker)
+      - POSTGRES_SERVER=${POSTGRES_SERVER:-host.docker.internal}
+      - POSTGRES_USER=${POSTGRES_USER:-medicalai_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-medicalai_password}
+      - POSTGRES_DB=${POSTGRES_DB:-medicalai}
+      - POSTGRES_PORT=${POSTGRES_PORT:-5432}
+
+      # Storage settings
+      - STORAGE_TYPE=${STORAGE_TYPE:-local}
+      - STORAGE_LOCAL_PATH=${STORAGE_LOCAL_PATH:-/data}
+
+      # S3 settings
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - S3_ACCESS_KEY=${S3_ACCESS_KEY}
+      - S3_SECRET_KEY=${S3_SECRET_KEY}
+      - S3_REGION=${S3_REGION:-us-east-1}
+
+      # Cloudflare R2 settings
+      - R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID}
+      - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY}
+      - R2_ENDPOINT=${R2_ENDPOINT}
+      - R2_BUCKET=${R2_BUCKET}
+
+      # Unified AWS-compatible settings (for R2 or AWS S3)
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_BUCKET_NAME=${AWS_BUCKET_NAME}
+      - AWS_REGION=${AWS_REGION:-auto}
+      - AWS_ENDPOINT_URL=${AWS_ENDPOINT_URL}
+
+      # Model settings
+      - MODEL_DIR=${MODEL_DIR:-/models}
+      - DEFAULT_MRI_MODEL=${DEFAULT_MRI_MODEL:-brain_segmentation_v1}
+      - DEFAULT_EEG_MODEL=${DEFAULT_EEG_MODEL:-seizure_detection_v1}
+
+      # Multimodal model settings
+      - MULTIMODAL_CHECKPOINT=${MULTIMODAL_CHECKPOINT:-/app/models/checkpoints/multimodal/best_model.pt}
+      - MULTIMODAL_AUTOLOAD=${MULTIMODAL_AUTOLOAD:-true}
+      - MULTIMODAL_DEVICE=${MULTIMODAL_DEVICE:-cpu}
+
+      # Celery/Redis settings (automatically use host.docker.internal for Docker)
+      - REDIS_HOST=${REDIS_HOST:-host.docker.internal}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - CELERY_BROKER_URL=${CELERY_BROKER_URL:-redis://host.docker.internal:6379/0}
+      - CELERY_RESULT_BACKEND=${CELERY_RESULT_BACKEND:-redis://host.docker.internal:6379/0}
+
+      # Email settings
+      - ENABLE_EMAIL_NOTIFICATIONS=${ENABLE_EMAIL_NOTIFICATIONS:-False}
+      - SMTP_SERVER=${SMTP_SERVER}
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_USERNAME=${SMTP_USERNAME}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - NOTIFICATION_FROM_EMAIL=${NOTIFICATION_FROM_EMAIL}
+    volumes:
+      - .:/app
+      - data-storage:/data
+      - ./models/checkpoints:/app/models/checkpoints:ro
+    ports:
+      - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - neuron-network
+    working_dir: /app/backend
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+  # Frontend (Next.js)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: ${NODE_ENV:-development}
+    container_name: neuron-analysis-frontend
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+      - NEXT_PUBLIC_WS_HOST=${NEXT_PUBLIC_WS_HOST:-localhost:8000}
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - neuron-network
+
+  # Celery Worker (optional, for background tasks)
+  # celery-worker:
+  #   build:
+  #     context: ./backend
+  #     dockerfile: Dockerfile
+  #   container_name: neuron-analysis-celery-worker
+  #   command: celery -A app.celery worker --loglevel=info
+  #   environment:
+  #     - ENVIRONMENT=${ENVIRONMENT:-development}
+  #     - DB_HOST=${DB_HOST:-host.docker.internal}
+  #     - DB_PORT=${DB_PORT:-5432}
+  #     - DB_USER=${DB_USER:-postgres}
+  #     - DB_PASSWORD=${DB_PASSWORD:-postgres}
+  #     - DB_NAME=${DB_NAME:-neuron_analysis}
+  #     - REDIS_HOST=${REDIS_HOST:-host.docker.internal}
+  #     - REDIS_PORT=${REDIS_PORT:-6379}
+  #   volumes:
+  #     - ./backend:/app
+  #     - ./models:/app/models
+  #   extra_hosts:
+  #     - "host.docker.internal:host-gateway"
+  #   networks:
+  #     - neuron-network
+
+networks:
+  neuron-network:
+    driver: bridge
+
+volumes:
+  data-storage:
+    driver: local

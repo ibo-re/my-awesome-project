@@ -1,0 +1,39 @@
+{
+  "total_matched": 460,
+  "train_cases": 292,
+  "val_cases": 61,
+  "test_cases": 107,
+  "original_total": 11451,
+  "match_rate": 0.04017116409047245,
+  "image_dir": "/media/ubuntu/38897C8201702E6D/adni-training",
+  "jsonl_dir": "data/diagnostic_text",
+  "by_split": {
+    "train": {
+      "total": 9160,
+      "matched": 292,
+      "by_diagnosis": {
+        "AD": 205,
+        "CN": 53,
+        "MCI": 34
+      }
+    },
+    "val": {
+      "total": 1145,
+      "matched": 61,
+      "by_diagnosis": {
+        "AD": 20,
+        "CN": 17,
+        "MCI": 24
+      }
+    },
+    "test": {
+      "total": 1146,
+      "matched": 107,
+      "by_diagnosis": {
+        "CN": 55,
+        "MCI": 46,
+        "AD": 6
+      }
+    }
+  }
+}

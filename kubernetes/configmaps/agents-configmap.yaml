@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agents-configmap
+  namespace: agents
+data:
+  diagnostic-model-path: "/models/diagnostic/biogpt"
+  imaging-model-path: "/models/imaging/unet3d"
+  eeg-model-path: "/models/eeg/cnn_transformer"
+  simulation-model-path: "/models/simulation/neural_mass"

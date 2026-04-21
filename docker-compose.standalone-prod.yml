@@ -1,0 +1,149 @@
+# Standalone production compose - use this instead of docker-compose.yml
+# Usage: docker-compose -f docker-compose.standalone-prod.yml up -d
+
+services:
+  # Backend API (development mode)
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: neuron-analysis-backend
+    environment:
+      - PYTHONPATH=/app
+      # - ENVIRONMENT=development
+      - PROJECT_NAME=${PROJECT_NAME:-MedicalAI}
+      - API_V1_STR=${API_V1_STR:-/api/v1}
+      - SECRET_KEY=${SECRET_KEY:-CY1Wa6RPxasxat1EuNRa90y3NbKKCVoYLriVwhz8jss}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-11520}
+      # CORS is read from /app/backend/.env inside the container (not set here)
+      # - BACKEND_CORS_ORIGINS_STR=${BACKEND_CORS_ORIGINS_STR:-...}
+      # Force Docker-specific database host (don't use shell env var)
+      - POSTGRES_SERVER=host.docker.internal
+      - POSTGRES_USER=${POSTGRES_USER:-medicalai_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-medicalai_password}
+      - POSTGRES_DB=${POSTGRES_DB:-medicalai}
+      - POSTGRES_PORT=${POSTGRES_PORT:-5432}
+      - STORAGE_TYPE=${STORAGE_TYPE:-local}
+      - STORAGE_LOCAL_PATH=${STORAGE_LOCAL_PATH:-/data}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - S3_ACCESS_KEY=${S3_ACCESS_KEY}
+      - S3_SECRET_KEY=${S3_SECRET_KEY}
+      - S3_REGION=${S3_REGION:-us-east-1}
+      # Cloudflare R2 settings
+      - R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID}
+      - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY}
+      - R2_ENDPOINT=${R2_ENDPOINT}
+      - R2_BUCKET=${R2_BUCKET}
+      # Unified AWS-compatible settings (for R2 or AWS S3)
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_BUCKET_NAME=${AWS_BUCKET_NAME}
+      - AWS_REGION=${AWS_REGION:-auto}
+      - AWS_ENDPOINT_URL=${AWS_ENDPOINT_URL}
+      - MODEL_DIR=${MODEL_DIR:-/models}
+      - DEFAULT_MRI_MODEL=${DEFAULT_MRI_MODEL:-brain_segmentation_v1}
+      - DEFAULT_EEG_MODEL=${DEFAULT_EEG_MODEL:-seizure_detection_v1}
+
+      # Multimodal model settings
+      - MULTIMODAL_CHECKPOINT=${MULTIMODAL_CHECKPOINT:-/app/models/checkpoints/multimodal/best_model.pt}
+      - MULTIMODAL_AUTOLOAD=${MULTIMODAL_AUTOLOAD:-true}
+      - MULTIMODAL_DEVICE=${MULTIMODAL_DEVICE:-cpu}
+
+      # EEG model settings
+      - EEG_CHECKPOINT=${EEG_CHECKPOINT:-/app/models/checkpoints/tuh_eeg/best_model.pt}
+      - EEG_AUTOLOAD=${EEG_AUTOLOAD:-true}
+      - EEG_DEVICE=${EEG_DEVICE:-cpu}
+
+      # Ollama settings
+      - OLLAMA_HOST=${OLLAMA_HOST:-ollama}
+      - OLLAMA_PORT=${OLLAMA_PORT:-11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2:3b}
+      - OLLAMA_ENABLED=${OLLAMA_ENABLED:-true}
+      - OLLAMA_TIMEOUT=${OLLAMA_TIMEOUT:-60}
+
+      # CORS settings - allow frontend to access API
+      - BACKEND_CORS_ORIGINS_STR=http://localhost:3000,http://100.117.17.38:3000,http://127.0.0.1:3000
+
+      - REDIS_HOST=${REDIS_HOST:-host.docker.internal}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - CELERY_BROKER_URL=${CELERY_BROKER_URL:-redis://host.docker.internal:6379/0}
+      - CELERY_RESULT_BACKEND=${CELERY_RESULT_BACKEND:-redis://host.docker.internal:6379/0}
+      # Email settings - read from /app/backend/.env file (don't set here to avoid empty values)
+      # - ENABLE_EMAIL_NOTIFICATIONS=${ENABLE_EMAIL_NOTIFICATIONS:-False}
+      # - SMTP_SERVER=${SMTP_SERVER}
+      # - SMTP_PORT=${SMTP_PORT}
+      # - SMTP_USERNAME=${SMTP_USERNAME}
+      # - SMTP_PASSWORD=${SMTP_PASSWORD}
+      # - NOTIFICATION_FROM_EMAIL=${NOTIFICATION_FROM_EMAIL}
+    volumes:
+      # NO code volume mount in production - use built image
+      - data-storage:/data
+      # Mount trained model checkpoints (read-only)
+      - ./models/checkpoints:/app/models/checkpoints:ro
+      # Mount MRI data for testing
+      - ~/adni-training:/mri-data:ro
+    ports:
+      - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - neuron-network
+    working_dir: /app/backend
+    # Run as root to avoid permission issues (distroless defaults to nonroot)
+    user: "0:0"
+    # Override entrypoint to use the Python entrypoint script
+    entrypoint: ["/usr/bin/python3.11", "/app/backend/entrypoint.py"]
+
+  # Ollama service for AI-powered text generation and explanations
+  ollama:
+    image: ollama/ollama:latest
+    container_name: neuron-analysis-ollama
+    restart: always
+    ports:
+      - "11434:11434"
+    volumes:
+      # Persist Ollama models
+      - ollama-models:/root/.ollama
+    networks:
+      - neuron-network
+    # Optional: Add GPU support if available
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # Frontend (Production mode - NO volume mounts)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: production
+      args:
+        # Pass these as build arguments so Next.js bakes them into the build
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+        NEXT_PUBLIC_WS_HOST: ${NEXT_PUBLIC_WS_HOST:-localhost:8000}
+    container_name: neuron-analysis-frontend
+    restart: always
+    environment:
+      - NODE_ENV=production
+      # NEXT_PUBLIC_ vars removed from runtime - they only work at build time
+    # NO volumes - use built files from image
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - neuron-network
+
+networks:
+  neuron-network:
+    driver: bridge
+
+volumes:
+  data-storage:
+    driver: local
+  ollama-models:
+    driver: local

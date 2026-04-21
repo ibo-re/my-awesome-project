@@ -1,0 +1,177 @@
+# Vega Infrastructure Training Configuration for TUH Seizure Dataset
+# This configuration is optimized for training on high-performance GPU clusters
+
+# Model Configuration
+model:
+  name: "multimodal_epilepsy_classifier"
+  type: "multimodal"  # Options: multimodal, eeg_only, text_only
+
+  # Text encoder (ClinicalBERT)
+  text_encoder:
+    model_name: "clinical_bert_epilepsy"
+    pretrained: "emilyalsentzer/Bio_ClinicalBERT"
+    embedding_dim: 256
+    freeze_bert: false
+    max_length: 256
+
+  # EEG encoder (CNN-Transformer)
+  eeg_encoder:
+    model_name: "eeg_ct_epilepsy"
+    n_channels: 21
+    sampling_rate: 256
+    segment_duration: 10.0  # seconds
+    embedding_dim: 256
+
+  # Fusion strategy
+  fusion:
+    type: "attention"  # Options: attention, concat, add
+
+  # Classification head
+  classifier:
+    num_classes: 2  # binary: normal vs seizure
+    hidden_dims: [256, 128]
+    dropout: [0.5, 0.4]
+
+# Dataset Configuration
+data:
+  # Paths (Vega infrastructure - relative to home directory)
+  # Directory structure: ~/neuron-analysis, ~/tuh-preparer, ~/tuh-training
+  manifest_path: "~/tuh-training/tuh_seizure_processed/manifest.jsonl"
+  clinical_text_path: "~/tuh-training/clinical_notes/epilepsy_clinical.jsonl"
+
+  # Data splits
+  train_ratio: 0.7
+  val_ratio: 0.15
+  test_ratio: 0.15
+  patient_split: true  # Split by patient to avoid data leakage
+
+  # Data loading
+  batch_size: 32
+  num_workers: 8
+  pin_memory: true
+
+  # Data augmentation (training only)
+  augmentation:
+    enabled: true
+    amplitude_scaling: [0.8, 1.2]
+    gaussian_noise: 0.05
+    temporal_shift: 0.5  # seconds
+    channel_dropout: 0.2
+
+  # Class balancing
+  balance_training: false  # Set to true if severe class imbalance
+
+# Training Configuration
+training:
+  # Optimization
+  optimizer: "adamw"
+  learning_rate: 1.0e-4
+  bert_lr: 2.0e-5  # Lower LR for pretrained BERT
+  weight_decay: 0.05
+
+  # Scheduler
+  scheduler:
+    type: "linear_warmup"  # Options: linear_warmup, cosine, reduce_on_plateau
+    warmup_ratio: 0.1
+
+  # Training parameters
+  epochs: 50
+  gradient_clip: 1.0
+  mixed_precision: true  # Use automatic mixed precision (AMP)
+
+  # Loss configuration
+  loss:
+    classification_weight: 1.0
+    contrastive_weight: 0.1  # CLIP-style contrastive loss
+
+  # Early stopping
+  early_stopping:
+    enabled: true
+    patience: 10
+    metric: "val_f1"  # Options: val_loss, val_acc, val_f1
+    mode: "max"  # max for accuracy/F1, min for loss
+
+  # Checkpointing
+  checkpointing:
+    save_dir: "~/tuh-training/checkpoints/epilepsy"
+    save_every: 5  # Save checkpoint every N epochs
+    keep_best_only: false
+    monitor: "val_f1"
+
+# Vega-Specific Configuration
+vega:
+  # Resource allocation
+  resources:
+    gpus: 4  # Number of GPUs per node
+    nodes: 1  # Number of nodes
+    cpus_per_gpu: 8
+    memory_per_gpu: "32GB"
+
+  # Distributed training
+  distributed:
+    enabled: true
+    backend: "nccl"  # Options: nccl, gloo
+    strategy: "ddp"  # Distributed Data Parallel
+
+  # Job configuration
+  job:
+    name: "tuh_epilepsy_training"
+    queue: "gpu"
+    max_runtime: "48:00:00"  # 48 hours
+    email_notifications: true
+
+  # Environment
+  environment:
+    conda_env: "neuron-analysis"
+    python_version: "3.9"
+    cuda_version: "11.8"
+
+# Logging and Monitoring
+logging:
+  # Weights & Biases (W&B)
+  wandb:
+    enabled: true
+    project: "tuh-seizure-detection"
+    entity: "neuron-analysis-team"
+    tags: ["multimodal", "epilepsy", "clinical-bert", "cnn-transformer"]
+
+  # TensorBoard
+  tensorboard:
+    enabled: true
+    log_dir: "~/tuh-training/tensorboard_logs"
+
+  # Console logging
+  log_level: "INFO"
+  log_every: 10  # Log every N batches
+
+  # Metrics to track
+  metrics:
+    - "accuracy"
+    - "precision"
+    - "recall"
+    - "f1_score"
+    - "auc_roc"
+    - "confusion_matrix"
+
+# Evaluation Configuration
+evaluation:
+  # Test-time augmentation
+  tta:
+    enabled: false
+    n_augmentations: 5
+
+  # Metrics
+  compute_confusion_matrix: true
+  compute_per_class_metrics: true
+
+  # Thresholds
+  classification_threshold: 0.5
+
+  # Output
+  save_predictions: true
+  predictions_path: "~/tuh-training/predictions/test_predictions.csv"
+
+# Reproducibility
+seed: 42
+deterministic: true
+benchmark: false  # Set to true for performance, false for reproducibility

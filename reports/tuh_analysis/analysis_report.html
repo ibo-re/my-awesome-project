@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TUH Seizure Dataset Analysis Report</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #34495e;
+            margin-top: 30px;
+            border-left: 4px solid #3498db;
+            padding-left: 10px;
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #3498db;
+            margin: 10px 0;
+        }
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+        .plot {
+            margin: 20px 0;
+            text-align: center;
+        }
+        .plot img {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .validation {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .validation.success {
+            border-left: 4px solid #27ae60;
+        }
+        .validation.warning {
+            border-left: 4px solid #f39c12;
+        }
+        .validation.error {
+            border-left: 4px solid #e74c3c;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        th {
+            background-color: #34495e;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <h1>TUH Seizure Dataset Analysis Report</h1>
+    <p><strong>Generated:</strong> 2026-02-22 08:49:01</p>
+
+    <h2>Dataset Overview</h2>
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Files</div>
+            <div class="stat-value">2,175</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Unique Patients</div>
+            <div class="stat-value">379</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total Segments</div>
+            <div class="stat-value">274,705</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total Duration</div>
+            <div class="stat-value">382.3h</div>
+        </div>
+    </div>
+
+    <h2>Label Distribution</h2>
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-label">Normal Segments</div>
+            <div class="stat-value">255,738</div>
+            <div class="stat-label">93.1% of total</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Seizure Segments</div>
+            <div class="stat-value">18,967</div>
+            <div class="stat-label">6.9% of total</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Patients with Seizures</div>
+            <div class="stat-value">134</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Patients without Seizures</div>
+            <div class="stat-value">245</div>
+        </div>
+    </div>
+
+    <div class="plot">
+        <img src="label_distribution.png" alt="Label Distribution">
+    </div>
+
+    <h2>Data Quality Validation</h2>
+    <div class="validation success">
+        <p><strong>Validation Rate:</strong> 100.0%</p>
+        <p><strong>Files Checked:</strong> 100</p>
+        <p><strong>Valid Files:</strong> 100</p>
+        <p><strong>Invalid Files:</strong> 0</p>
+    </div>
+
+    
+    
+
+    <h2>Patient Statistics</h2>
+    <div class="plot">
+        <img src="segments_per_patient.png" alt="Segments per Patient">
+    </div>
+    <div class="plot">
+        <img src="seizure_ratio_per_patient.png" alt="Seizure Ratio per Patient">
+    </div>
+
+    <h2>Sample EEG Segments</h2>
+    <div class="plot">
+        <img src="sample_eeg_1_normal.png" alt="Sample Normal EEG">
+    </div>
+    <div class="plot">
+        <img src="sample_eeg_2_seizure.png" alt="Sample Seizure EEG">
+    </div>
+
+    <h2>Summary Statistics</h2>
+    <table>
+        <tr>
+            <th>Metric</th>
+            <th>Value</th>
+        </tr>
+        <tr>
+            <td>Average Files per Patient</td>
+            <td>5.74</td>
+        </tr>
+        <tr>
+            <td>Average Segments per Patient</td>
+            <td>724.82</td>
+        </tr>
+        <tr>
+            <td>Average Segments per File</td>
+            <td>126.30</td>
+        </tr>
+        <tr>
+            <td>Class Imbalance Ratio</td>
+            <td>13.48:1</td>
+        </tr>
+    </table>
+</body>
+</html>

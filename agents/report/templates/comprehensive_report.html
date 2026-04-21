@@ -1,0 +1,233 @@
+<!-- templates/comprehensive_report.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neurological Assessment Report: {{ patient_info.name }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #333;
+            line-height: 1.6;
+        }
+        .header {
+            padding: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        .container {
+            padding: 20px;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        h1, h2, h3 {
+            color: #2a5885;
+        }
+        .patient-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .patient-info div {
+            margin-bottom: 10px;
+        }
+        .footer {
+            padding: 20px;
+            border-top: 1px solid #ddd;
+            font-size: 0.8em;
+            text-align: center;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .image-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Comprehensive Neurological Assessment Report</h1>
+        <div>Report ID: {{ report_id }}</div>
+        <div>Generated: {{ timestamp }}</div>
+    </div>
+    
+    <div class="container">
+        <div class="section">
+            <h2>Patient Information</h2>
+            <div class="patient-info">
+                <div><strong>Name:</strong> {{ patient_info.name }}</div>
+                <div><strong>ID:</strong> {{ patient_info.id }}</div>
+                <div><strong>DOB:</strong> {{ patient_info.dob }}</div>
+                <div><strong>Gender:</strong> {{ patient_info.gender }}</div>
+                <div><strong>Primary Physician:</strong> {{ patient_info.physician }}</div>
+                <div><strong>Referral Date:</strong> {{ patient_info.referral_date }}</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Diagnostic Summary</h2>
+            {% if diagnostic_data %}
+                <p><strong>Primary Diagnosis:</strong> {{ diagnostic_data.primary_diagnosis }}</p>
+                <p><strong>Confidence Score:</strong> {{ diagnostic_data.confidence_score }}</p>
+                <p><strong>Clinical Assessment:</strong></p>
+                <p>{{ diagnostic_data.clinical_assessment }}</p>
+                
+                {% if diagnostic_data.differential_diagnosis %}
+                    <h3>Differential Diagnosis</h3>
+                    <ul>
+                        {% for dx in diagnostic_data.differential_diagnosis %}
+                            <li>{{ dx.name }} (Probability: {{ dx.probability }}%)</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            {% else %}
+                <p>No diagnostic data available</p>
+            {% endif %}
+        </div>
+        
+        <div class="section">
+            <h2>Medical Imaging Analysis</h2>
+            {% if imaging_data %}
+                <p><strong>Imaging Type:</strong> {{ imaging_data.type }}</p>
+                <p><strong>Date Acquired:</strong> {{ imaging_data.acquisition_date }}</p>
+                
+                <h3>Key Findings</h3>
+                <ul>
+                    {% for finding in imaging_data.findings %}
+                        <li>{{ finding.description }} (Region: {{ finding.region }})</li>
+                    {% endfor %}
+                </ul>
+                
+                {% if imaging_data.image_paths %}
+                    <div class="image-container">
+                        <img src="{{ imaging_data.image_paths.segmentation }}" alt="Brain Segmentation">
+                        <p>Figure 1: Brain Segmentation</p>
+                    </div>
+                {% endif %}
+                
+                <p><strong>Segmentation Analysis:</strong> {{ imaging_data.segmentation_analysis }}</p>
+            {% else %}
+                <p>No imaging data available</p>
+            {% endif %}
+        </div>
+        
+        <div class="section">
+            <h2>EEG Analysis</h2>
+            {% if eeg_data %}
+                <p><strong>Recording Duration:</strong> {{ eeg_data.duration }} minutes</p>
+                <p><strong>Date Recorded:</strong> {{ eeg_data.recording_date }}</p>
+                
+                <h3>Abnormal Activity</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Region</th>
+                            <th>Frequency (Hz)</th>
+                            <th>Duration (s)</th>
+                            <th>Severity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for activity in eeg_data.abnormal_activity %}
+                            <tr>
+                                <td>{{ activity.type }}</td>
+                                <td>{{ activity.region }}</td>
+                                <td>{{ activity.frequency }}</td>
+                                <td>{{ activity.duration }}</td>
+                                <td>{{ activity.severity }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                <h3>Summary</h3>
+                <p>{{ eeg_data.summary }}</p>
+                
+                {% if eeg_data.image_paths %}
+                    <div class="image-container">
+                        <img src="{{ eeg_data.image_paths.waveform }}" alt="EEG Waveform">
+                        <p>Figure 2: Representative EEG Waveform</p>
+                    </div>
+                {% endif %}
+            {% else %}
+                <p>No EEG data available</p>
+            {% endif %}
+        </div>
+        
+        <div class="section">
+            <h2>Neural Simulation Results</h2>
+            {% if simulation_data %}
+                <p><strong>Model Type:</strong> {{ simulation_data.model_type }}</p>
+                <p><strong>Simulation Parameters:</strong></p>
+                <ul>
+                    {% for key, value in simulation_data.parameters.items() %}
+                        <li>{{ key }}: {{ value }}</li>
+                    {% endfor %}
+                </ul>
+                
+                <h3>Key Results</h3>
+                <p>{{ simulation_data.results_summary }}</p>
+                
+                {% if simulation_data.image_paths %}
+                    <div class="image-container">
+                        <img src="{{ simulation_data.image_paths.activity_map }}" alt="Neural Activity Map">
+                        <p>Figure 3: Simulated Neural Activity Map</p>
+                    </div>
+                {% endif %}
+                
+                <h3>Clinical Interpretation</h3>
+                <p>{{ simulation_data.clinical_interpretation }}</p>
+            {% else %}
+                <p>No simulation data available</p>
+            {% endif %}
+        </div>
+        
+        <div class="section">
+            <h2>Integrated Assessment and Recommendations</h2>
+            {% if diagnostic_data.integrated_assessment %}
+                <p>{{ diagnostic_data.integrated_assessment }}</p>
+                
+                <h3>Treatment Recommendations</h3>
+                <ul>
+                    {% for rec in diagnostic_data.recommendations %}
+                        <li>{{ rec }}</li>
+                    {% endfor %}
+                </ul>
+                
+                <h3>Follow-up Plan</h3>
+                <p>{{ diagnostic_data.followup_plan }}</p>
+            {% else %}
+                <p>No integrated assessment available</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>This report was automatically generated and should be reviewed by a qualified medical professional.</p>
+        <p>Case ID: {{ case_id }} | Report ID: {{ report_id }}</p>
+    </div>
+</body>
+</html>

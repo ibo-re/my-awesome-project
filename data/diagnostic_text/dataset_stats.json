@@ -1,0 +1,12 @@
+{
+  "total_cases": 11451,
+  "train_cases": 9160,
+  "val_cases": 1145,
+  "test_cases": 1146,
+  "diagnosis_distribution": {
+    "Cognitively Normal": 4019,
+    "Alzheimer's Disease": 2449,
+    "Mild Cognitive Impairment": 4983
+  },
+  "generated_at": "2025-12-08T22:16:46.820368"
+}

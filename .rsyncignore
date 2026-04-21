@@ -1,0 +1,73 @@
+# Frontend dependencies
+node_modules/
+.next/
+dist/
+build/
+.nuxt/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+.eggs/
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+.conda/
+
+# Git
+.git/
+.gitignore
+
+# Data files - INCLUDED (comment out to exclude)
+# data/*
+# *.npy
+# *.npz
+# *.edf
+# *.h5
+# *.hdf5
+# *.pkl
+# *.pickle
+# *.csv
+# *.parquet
+
+# Logs and outputs
+logs/
+outputs/
+checkpoints/
+wandb/
+mlruns/
+
+# IDE and system
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Environment files
+#.env
+#.env.local
+#*.pem
+#*.key
+
+# Large model files
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+
+# Temporary
+tmp/
+temp/
+*.tmp
+*.bak
